@@ -1,0 +1,44 @@
+# Codemagic 备选方案：不想用 GitHub 时，把工程 zip 直接传上去编译
+# 用法：https://codemagic.io → Add application → 选 "Other" → 上传 EHXToolbox-iOS.zip
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        SCHEME: EHXToolbox
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          xcodegen generate --spec project.yml
+      - name: Build (no code signing)
+        script: |
+          set -e
+          xcodebuild \
+            -project EHXToolbox.xcodeproj \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_ENTITLEMENTS="" \
+            ONLY_ACTIVE_ARCH=NO \
+            clean build
+      - name: Package IPA
+        script: |
+          set -e
+          APP="build/Build/Products/Release-iphoneos/${SCHEME}.app"
+          rm -rf Payload && mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry EHXToolbox-unsigned.ipa Payload
+          rm -rf Payload
+          ls -lh EHXToolbox-unsigned.ipa
+    artifacts:
+      - EHXToolbox-unsigned.ipa
