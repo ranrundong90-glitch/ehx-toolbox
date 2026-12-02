@@ -1,0 +1,20 @@
+name: Diagnose
+on:
+  workflow_dispatch:
+
+jobs:
+  linux-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: hello
+        run: |
+          echo "linux runner ok"
+          uname -a
+
+  macos-job:
+    runs-on: macos-latest
+    steps:
+      - name: hello
+        run: |
+          echo "macos runner ok"
+          sw_vers
