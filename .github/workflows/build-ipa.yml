@@ -8,8 +8,7 @@ on:
 jobs:
   build:
     name: Build unsigned IPA
-    # 如果 macos-14 提示不可用，把它改成 macos-latest 即可
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 40
 
     steps:
@@ -19,8 +18,8 @@ jobs:
       - name: Show toolchain
         run: |
           sw_vers
-          xcodebuild -version
-          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          xcodebuild -version || true
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version || echo n/a)"
 
       - name: Install XcodeGen
         env:
